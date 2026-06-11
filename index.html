@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>과학 담벼락</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   디자인 토큰
+============================================================ */
+:root {
+  --bg:         #F0F3F8;
+  --surface:    #FFFFFF;
+  --blue:       #4990E2;
+  --blue-dk:    #2F72C4;
+  --blue-lt:    #EAF2FB;
+  --blue-mid:   #C5DCF5;
+  --green:      #32C958;
+  --green-dk:   #22A845;
+  --green-lt:   #E8FAF0;
+  --green-mid:  #B2ECC8;
+  --pink:       #FFD3E1;
+  --text:       #1E2A3A;
+  --text-sub:   #7A8AA0;
+  --border:     #E0E8F0;
+  --radius:     14px;
+  --radius-sm:  8px;
+  --shadow:     0 2px 12px rgba(73,144,226,.09);
+  --shadow-md:  0 6px 24px rgba(73,144,226,.16);
+  --trans:      .22s cubic-bezier(.4,0,.2,1);
+}
+
+/* ============================================================
+   리셋
+============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea, select { font-family: inherit; }
+@keyframes fadeIn  { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@keyframes slideDown { from { opacity:0; max-height:0; } to { opacity:1; max-height:400px; } }
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes stampPop  { 0%{transform:scale(1.6);} 60%{transform:scale(.85);} 100%{transform:scale(1);} }
+@keyframes glow {
+  0%,100% { box-shadow: 0 0 0 2px rgba(73,144,226,.3); }
+  50%      { box-shadow: 0 0 0 5px rgba(73,144,226,.55), 0 0 12px rgba(73,144,226,.4); }
+}
+
+/* ============================================================
+   로그인 화면
+============================================================ */
+#login-screen {
+  position: fixed; inset: 0; z-index: 900;
+  background: linear-gradient(160deg, #4990E2 0%, #74B3F0 55%, #C5DCF5 100%);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.login-box {
+  background: #fff; border-radius: 24px;
+  padding: 44px 40px 36px; width: 100%; max-width: 400px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.15);
+  animation: fadeIn .4s ease;
+}
+.login-logo { text-align: center; margin-bottom: 30px; }
+.login-logo .ico { font-size: 2.6rem; }
+.login-logo h1 { font-size: 1.6rem; font-weight: 800; color: var(--text); margin-top: 8px; }
+.login-logo p  { font-size: .83rem; color: var(--text-sub); margin-top: 4px; }
+.login-field { margin-bottom: 13px; }
+.login-field label { display:block; font-size:.78rem; font-weight:600; color:var(--text-sub); margin-bottom:5px; }
+.login-field input {
+  width:100%; padding:11px 14px;
+  border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  font-size:.92rem; color:var(--text); outline:none;
+  transition: border-color var(--trans);
+}
+.login-field input:focus { border-color: var(--blue); }
+.login-err { font-size:.8rem; color:#E05050; min-height:1.1em; margin-bottom:10px; }
+.btn-login {
+  width:100%; padding:13px; background:var(--blue); color:#fff;
+  font-size:.95rem; font-weight:700; border-radius:var(--radius-sm);
+  transition: background var(--trans), transform .1s;
+}
+.btn-login:hover  { background: var(--blue-dk); }
+.btn-login:active { transform: scale(.98); }
+.btn-teacher-link {
+  width:100%; margin-top:10px; padding:10px;
+  font-size:.8rem; color:var(--text-sub); font-weight:500;
+  border:1.5px dashed var(--border); border-radius:var(--radius-sm);
+  transition: all var(--trans);
+}
+.btn-teacher-link:hover { border-color:var(--blue); color:var(--blue); background:var(--blue-lt); }
+
+/* ============================================================
+   교사 모달
+============================================================ */
+#teacher-modal {
+  display:none; position:fixed; inset:0; z-index:1100;
+  background:rgba(0,0,0,.4); backdrop-filter:blur(4px);
+  align-items:center; justify-content:center;
+}
+#teacher-modal.open { display:flex; animation:fadeIn .2s ease; }
+.teacher-modal-box {
+  background:#fff; border-radius:20px; padding:34px 30px;
+  width:100%; max-width:340px;
+  box-shadow:0 20px 60px rgba(0,0,0,.18);
+}
+.teacher-modal-box h3 { font-size:1rem; font-weight:700; margin-bottom:4px; }
+.teacher-modal-box p  { font-size:.82rem; color:var(--text-sub); margin-bottom:18px; }
+.teacher-modal-box input {
+  width:100%; padding:10px 13px; margin-bottom:10px;
+  border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  font-size:.9rem; outline:none; transition:border-color var(--trans);
+}
+.teacher-modal-box input:focus { border-color:var(--blue); }
+.teacher-modal-err { font-size:.78rem; color:#E05050; min-height:1em; margin-bottom:8px; }
+.teacher-modal-btns { display:flex; gap:8px; }
+.btn-tlogin {
+  flex:1; padding:10px; background:var(--blue); color:#fff;
+  font-size:.88rem; font-weight:700; border-radius:var(--radius-sm);
+  transition:background var(--trans);
+}
+.btn-tlogin:hover { background:var(--blue-dk); }
+.btn-tcancel {
+  padding:10px 14px; border:1.5px solid var(--border);
+  border-radius:var(--radius-sm); font-size:.88rem; color:var(--text-sub);
+  transition:all var(--trans);
+}
+.btn-tcancel:hover { border-color:var(--blue); color:var(--blue); }
+
+/* ============================================================
+   교사 대시보드 화면
+============================================================ */
+#teacher-dashboard {
+  display:none; position:fixed; inset:0; z-index:1050;
+  background:var(--bg); overflow-y:auto;
+}
+#teacher-dashboard.open { display:block; animation:fadeIn .25s ease; }
+.teacher-topbar {
+  background:#fff; border-bottom:1.5px solid var(--border);
+  padding:0 24px; height:58px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:10; box-shadow:var(--shadow);
+}
+.teacher-topbar h1 { font-size:1rem; font-weight:700; }
+.teacher-topbar-right { display:flex; align-items:center; gap:12px; }
+.class-btn-row { display:flex; gap:6px; flex-wrap:wrap; }
+.btn-class {
+  padding:5px 14px; border-radius:20px; border:1.5px solid var(--border);
+  background:#fff; color:var(--text-sub);
+  font-size:.8rem; font-weight:600; transition:all var(--trans);
+}
+.btn-class:hover  { border-color:var(--blue); color:var(--blue); }
+.btn-class.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+.btn-tclose {
+  padding:7px 16px; background:var(--blue); color:#fff;
+  font-size:.8rem; font-weight:700; border-radius:20px; transition:background var(--trans);
+}
+.btn-tclose:hover { background:var(--blue-dk); }
+
+/* 교사 탭 */
+.teacher-nav {
+  background:#fff; padding:0 24px;
+  display:flex; gap:0; border-bottom:1.5px solid var(--border);
+}
+.teacher-tab {
+  padding:12px 20px; font-size:.87rem; font-weight:600;
+  color:var(--text-sub); border-bottom:2.5px solid transparent;
+  transition:all var(--trans);
+}
+.teacher-tab:hover  { color:var(--blue); }
+.teacher-tab.active { color:var(--blue); border-bottom-color:var(--blue); }
+.teacher-page { display:none; padding:24px; }
+.teacher-page.active { display:block; animation:fadeIn .22s ease; }
+
+/* 교사 필터 행 */
+.t-filter-row {
+  display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px;
+}
+.t-filter-row select {
+  padding:7px 12px; border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  font-size:.84rem; background:#fff; outline:none; min-width:130px;
+  transition:border-color var(--trans);
+}
+.t-filter-row select:focus { border-color:var(--blue); }
+.t-section-title {
+  font-size:.75rem; font-weight:700; color:var(--text-sub);
+  letter-spacing:.07em; text-transform:uppercase; margin:20px 0 12px;
+  display:flex; align-items:center; gap:8px;
+}
+.t-section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* 교사 테이블 */
+.t-table-wrap { overflow-x:auto; }
+.t-table { width:100%; border-collapse:collapse; font-size:.83rem; }
+.t-table th {
+  background:var(--blue-lt); padding:9px 12px; text-align:left;
+  font-weight:600; color:var(--text-sub); white-space:nowrap;
+  border-bottom:1.5px solid var(--border);
+}
+.t-table td { padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+.t-table tr:hover td { background:var(--blue-lt); }
+.t-feedback-input {
+  width:100%; padding:5px 9px; border:1.5px solid var(--border);
+  border-radius:6px; font-size:.81rem; resize:none;
+}
+.t-feedback-input:focus { border-color:var(--blue); outline:none; }
+.t-stamp-input {
+  width:50px; padding:4px 7px; border:1.5px solid var(--border);
+  border-radius:6px; font-size:.83rem; text-align:center;
+}
+.t-stamp-input:focus { border-color:var(--blue); outline:none; }
+.btn-save-row {
+  padding:5px 12px; background:var(--blue); color:#fff;
+  font-size:.76rem; font-weight:700; border-radius:6px; white-space:nowrap;
+  transition:background var(--trans);
+}
+.btn-save-row:hover { background:var(--blue-dk); }
+
+/* 도장 관리 그리드 */
+.stamp-grid {
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:12px;
+}
+.bulk-stamp-bar {
+  background:#fff; border-radius:var(--radius-sm); padding:14px 18px;
+  border:1.5px solid var(--border); margin-bottom:14px;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+.bulk-stamp-bar label { font-size:.82rem; color:var(--text-sub); }
+.bulk-stamp-input {
+  width:64px; padding:6px 10px; border:1.5px solid var(--border);
+  border-radius:var(--radius-sm); font-size:.88rem; text-align:center; outline:none;
+  transition:border-color var(--trans);
+}
+.bulk-stamp-input:focus { border-color:var(--blue); }
+.btn-bulk-save {
+  padding:7px 18px; background:var(--blue); color:#fff;
+  font-size:.83rem; font-weight:700; border-radius:var(--radius-sm);
+  transition:background var(--trans);
+}
+.btn-bulk-save:hover { background:var(--blue-dk); }
+.stamp-card {
+  background:#fff; border-radius:var(--radius); padding:16px 18px;
+  box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px;
+}
+.stamp-card-name { font-size:.92rem; font-weight:700; }
+.stamp-card-id   { font-size:.74rem; color:var(--text-sub); }
+/* 클릭형 도장 */
+.stamp-dots-wrap { display:flex; flex-wrap:wrap; gap:5px; }
+.stamp-dot-btn {
+  width:16px; height:16px; border-radius:50%; border:1.5px solid var(--border);
+  background:#fff; cursor:pointer; transition:all .2s; padding:0;
+  flex-shrink:0;
+}
+.stamp-dot-btn.filled {
+  background:var(--blue); border-color:var(--blue);
+}
+.stamp-dot-btn.just-filled {
+  animation:glow .7s ease-out;
+}
+.stamp-card-meta { font-size:.76rem; color:var(--text-sub); }
+/* 세트 배지 */
+.stamp-set-badge {
+  display:inline-block; padding:2px 8px; background:var(--blue); color:#fff;
+  font-size:.7rem; font-weight:700; border-radius:20px; margin-left:4px;
+}
+
+/* ============================================================
+   학생 앱
+============================================================ */
+#app { display:none; flex-direction:column; min-height:100dvh; }
+#app.visible { display:flex; }
+
+/* 헤더 */
+.topbar {
+  background:var(--bg); padding:14px 28px 0;
+}
+.topbar-row {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+}
+.topbar-left { display:flex; flex-direction:column; gap:3px; }
+.topbar-date { font-size:.78rem; color:var(--text-sub); font-weight:500; }
+.topbar-logo { font-size:1.45rem; font-weight:800; color:var(--text); letter-spacing:-.02em; }
+
+.topbar-right {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+  /* 날짜 높이만큼 아래로 밀어서 제목과 세로 정렬 */
+  padding-top:calc(.78rem + 3px);
+}
+.topbar-name { font-size:.88rem; font-weight:700; color:var(--text); }
+.stamp-reward {
+  font-size:.75rem; font-weight:700; color:#F59E0B;
+  background:#FFFBEB; border:1.5px solid #FDE68A;
+  padding:3px 10px; border-radius:20px;
+  animation:rewardPop .4s ease, fadeOut 1s ease 2.5s forwards;
+}
+@keyframes rewardPop { 0%{transform:scale(.8);opacity:0} 60%{transform:scale(1.12)} 100%{transform:scale(1);opacity:1} }
+@keyframes fadeOut   { from{opacity:1} to{opacity:0;pointer-events:none} }
+/* 도장판 — 20개 일렬 + glow */
+.stamp-row { display:flex; align-items:center; gap:4px; flex-wrap:nowrap; }
+.stamp-total { font-size:.72rem; color:var(--text-sub); white-space:nowrap; margin-left:6px; }
+.stamp-dot {
+  width:10px; height:10px; border-radius:50%;
+  border:1.5px solid var(--border); background:#fff;
+  flex-shrink:0; transition:all .3s;
+}
+.stamp-dot.filled {
+  background:var(--blue); border-color:var(--blue);
+  animation:stampPop .3s ease;
+}
+.stamp-dot.just-filled {
+  animation:glow .8s ease-out, stampPop .3s ease;
+}
+.btn-logout {
+  font-size:.76rem; color:var(--text-sub); padding:5px 11px;
+  border:1.5px solid var(--border); border-radius:20px; transition:all var(--trans);
+}
+.btn-logout:hover { border-color:var(--blue); color:var(--blue); }
+.btn-refresh {
+  font-size:.9rem; padding:5px 9px;
+  border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  color:var(--text-sub); transition:all var(--trans);
+}
+.btn-refresh:hover { border-color:var(--blue); color:var(--blue); transform:rotate(20deg); }
+
+/* 메인 탭 (내비) — 제출하기 탭은 숨김, 담벼락 바로 표시 */
+.main-nav { display:none; } /* 탭 없이 단일 화면 */
+
+/* ============================================================
+   메인 2열 레이아웃
+============================================================ */
+.main-content {
+  flex:1; display:grid; grid-template-columns:1fr 1fr;
+  gap:20px; padding:20px 28px 32px;
+  align-items:start;
+}
+
+/* 공통 패널 */
+.panel {
+  background:#fff; border-radius:var(--radius);
+  box-shadow:var(--shadow); overflow:hidden;
+}
+.panel-header {
+  padding:16px 20px 14px;
+  border-bottom:1.5px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.panel-title {
+  font-size:1rem; font-weight:700; color:var(--text);
+  display:flex; align-items:center; gap:7px;
+}
+.panel-body { padding:18px 20px; display:flex; flex-direction:column; gap:14px; }
+
+/* ============================================================
+   왼쪽: 나의 담벼락
+============================================================ */
+#panel-mine { border-top:3px solid var(--blue); }
+
+/* 제출 폼 */
+.submit-form { display:flex; flex-direction:column; gap:10px; }
+.submit-form textarea {
+  width:100%; padding:11px 13px;
+  border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  font-size:.88rem; resize:none; line-height:1.65; color:var(--text);
+  outline:none; transition:border-color var(--trans);
+}
+.submit-form textarea:focus { border-color:var(--blue); }
+.submit-form textarea.green:focus { border-color:var(--green); }
+.submit-form textarea::placeholder { color:#C5CDE0; }
+.form-label {
+  font-size:.75rem; font-weight:700; color:var(--text-sub);
+  display:flex; align-items:center; gap:5px; margin-bottom:2px;
+}
+.form-section { display:flex; flex-direction:column; gap:4px; }
+.btn-submit-all {
+  width:100%; padding:12px; background:var(--blue); color:#fff;
+  font-size:.9rem; font-weight:700; border-radius:var(--radius-sm);
+  transition:all var(--trans); box-shadow:0 4px 12px rgba(73,144,226,.28);
+}
+.btn-submit-all:hover  { background:var(--blue-dk); transform:translateY(-1px); }
+.btn-submit-all:active { transform:scale(.98); }
+.btn-submit-all:disabled { background:#C5CDE0; box-shadow:none; cursor:not-allowed; }
+.submit-hint { font-size:.78rem; color:var(--blue); min-height:1em; text-align:center; }
+.submit-result { font-size:.8rem; min-height:1em; text-align:center; }
+.submit-result.ok  { color:var(--green-dk); }
+.submit-result.err { color:#E05050; }
+
+/* 내 로그 */
+.my-log-list { display:flex; flex-direction:column; gap:12px; }
+.my-log-item {
+  border-radius:var(--radius-sm); overflow:hidden;
+  border:1px solid var(--border);
+}
+.my-log-date {
+  font-size:.72rem; font-weight:700; color:var(--text-sub);
+  letter-spacing:.05em; padding:7px 12px; background:var(--bg);
+  border-bottom:1px solid var(--border);
+}
+.my-log-cols { display:grid; grid-template-columns:1fr 1fr; }
+.my-log-col {
+  padding:11px 13px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.my-log-col.quiz-col     { border-right:1px solid var(--border); background:var(--blue-lt); }
+.my-log-col.question-col { background:var(--green-lt); }
+.my-log-col-label { font-size:.7rem; font-weight:700; }
+.my-log-col.quiz-col .my-log-col-label     { color:var(--blue-dk); }
+.my-log-col.quiz-col .my-log-q,
+.my-log-col.quiz-col .my-log-a,
+.my-log-col.quiz-col .spoiler-content     { color:var(--text); }
+.my-log-col.question-col .my-log-col-label { color:var(--green-dk); }
+.my-log-q { font-size:.78rem; color:var(--text); line-height:1.5; }
+.my-log-a { font-size:.85rem; color:var(--text); line-height:1.6; }
+.my-feedback {
+  padding:8px 12px; background:#FFFBEB;
+  border-left:3px solid #F59E0B;
+  border-radius:0 0 var(--radius-sm) var(--radius-sm);
+}
+.my-feedback-label { font-size:.69rem; font-weight:700; color:#D97706; margin-bottom:3px; }
+.my-feedback p { font-size:.82rem; color:var(--text); line-height:1.55; }
+
+/* 스포일러 토글 */
+.spoiler-btn {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:.72rem; font-weight:600; color:var(--blue);
+  padding:3px 9px; border-radius:20px;
+  background:var(--blue-lt); border:none; cursor:pointer; transition:all var(--trans);
+}
+.spoiler-btn:hover { background:var(--blue-mid); }
+.spoiler-content {
+  max-height:0; overflow:hidden;
+  transition:max-height .35s cubic-bezier(.4,0,.2,1);
+  font-size:.84rem; color:var(--text); line-height:1.6;
+}
+.spoiler-content.open { max-height:200px; margin-top:4px; }
+
+/* ============================================================
+   오른쪽: 우리반 담벼락
+============================================================ */
+#panel-class { border-top:3px solid var(--green); }
+
+.class-wall-filter {
+  display:flex; align-items:center; gap:8px;
+}
+.class-wall-filter label { font-size:.78rem; color:var(--text-sub); white-space:nowrap; }
+.class-wall-filter select {
+  padding:6px 11px; border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  font-size:.83rem; background:#fff; outline:none; flex:1;
+  transition:border-color var(--trans);
+}
+.class-wall-filter select:focus { border-color:var(--green); }
+/* 실시간 인디케이터 */
+.live-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:.72rem; font-weight:600; color:var(--green-dk);
+  padding:3px 9px; border-radius:20px; background:var(--green-lt);
+}
+.live-dot {
+  width:6px; height:6px; border-radius:50%; background:var(--green);
+  animation:glow 1.5s ease-in-out infinite;
+}
+
+/* 학생별 카드 */
+.class-student-list {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+  align-items:start;
+}
+.class-student-card {
+  border:1px solid var(--border); border-radius:var(--radius-sm); overflow:hidden;
+}
+.class-student-name {
+  padding:8px 14px; background:var(--bg);
+  font-size:.78rem; font-weight:700; color:var(--text-sub);
+  border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:6px;
+}
+.class-student-cols { display:grid; grid-template-columns:1fr 1fr; }
+.class-col {
+  padding:12px 14px; display:flex; flex-direction:column; gap:8px;
+}
+.class-col.q-col  { background:var(--blue-lt);  border-right:1px solid var(--border); }
+.class-col.a-col  { background:var(--green-lt); }
+.class-col-label { font-size:.7rem; font-weight:700; }
+.q-col .class-col-label  { color:var(--blue-dk); }
+.a-col .class-col-label  { color:var(--green-dk); }
+.class-col-text { font-size:.84rem; color:var(--text); line-height:1.6; }
+
+/* 댓글 영역 (펼침) */
+.comment-section {
+  background:#F7F9FC; border-top:1px solid var(--border);
+  padding:8px 12px 10px;
+}
+/* 토글 버튼 제거 — 항상 열림 */
+.comment-toggle-row { display:none; }
+.comment-count { font-size:.68rem; color:var(--text-sub); }
+
+/* 댓글 목록 */
+.comment-list { display:flex; flex-direction:column; gap:7px; margin-bottom:10px; }
+.comment-item {
+  background:#fff; border-radius:var(--radius-sm);
+  padding:8px 12px; border-left:2px solid var(--border);
+}
+.comment-item.teacher { border-left-color:var(--blue); background:var(--blue-lt); }
+.comment-item.deleted { border-left-color:#ddd; background:#F8F8F8; }
+.comment-meta {
+  display:flex; align-items:center; gap:8px; margin-bottom:3px; flex-wrap:wrap;
+}
+.comment-author { font-size:.74rem; font-weight:700; color:var(--text-sub); }
+.comment-item.teacher .comment-author { color:var(--blue-dk); }
+.comment-date   { font-size:.7rem; color:#AAB4C0; }
+.comment-text   { font-size:.83rem; color:var(--text); line-height:1.55; }
+.comment-deleted { font-size:.8rem; color:#AAB4C0; font-style:italic; }
+.btn-edit-comment, .btn-del-comment {
+  font-size:.62rem; padding:1px 5px; border-radius:3px;
+  border:1px solid var(--border); color:#C0CAD4; transition:all var(--trans);
+}
+.btn-edit-comment:hover { border-color:var(--blue); color:var(--blue); }
+.btn-del-comment:hover  { border-color:#E05050; color:#E05050; }
+
+/* 댓글 입력 */
+.comment-input-row { display:flex; gap:5px; }
+.comment-input-row input {
+  flex:1; padding:5px 10px; border:1.5px solid var(--border);
+  border-radius:50px; font-size:.78rem; outline:none;
+  transition:border-color var(--trans);
+}
+.comment-input-row input:focus { border-color:var(--green); }
+.btn-comment-submit {
+  padding:5px 13px; background:var(--green); color:#fff;
+  font-size:.75rem; font-weight:700; border-radius:50px; transition:background var(--trans);
+}
+.btn-comment-submit:hover { background:var(--green-dk); }
+
+/* ============================================================
+   공통 유틸
+============================================================ */
+.spinner-wrap { display:flex; justify-content:center; padding:40px; }
+.spinner {
+  width:30px; height:30px; border:3px solid var(--border);
+  border-top-color:var(--blue); border-radius:50%; animation:spin .7s linear infinite;
+}
+.empty-state { text-align:center; padding:40px 16px; color:var(--text-sub); }
+.empty-state .ico { font-size:2rem; margin-bottom:8px; }
+.empty-state p { font-size:.86rem; }
+.chip {
+  display:inline-block; font-size:.68rem; font-weight:700; padding:2px 8px;
+  border-radius:20px;
+}
+.chip-blue  { background:var(--blue-lt); color:var(--blue-dk); }
+.chip-green { background:var(--green-lt); color:var(--green-dk); }
+
+/* ============================================================
+   교사 담벼락 — 학생별 카드 (교사 전용 댓글 표시)
+============================================================ */
+.t-wall-list {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  align-items:start;
+}
+.t-student-card {
+  background:#fff; border-radius:var(--radius); box-shadow:var(--shadow);
+  overflow:hidden; border-left:4px solid var(--blue);
+}
+.t-student-header {
+  padding:10px 16px; background:var(--bg);
+  font-size:.82rem; font-weight:700; color:var(--text);
+  border-bottom:1px solid var(--border);
+}
+.t-student-cols { display:grid; grid-template-columns:1fr 1fr; }
+.t-col { padding:13px 16px; }
+.t-col.t-quiz-col { background:var(--blue-lt); border-right:1px solid var(--border); }
+.t-col.t-ques-col { background:var(--green-lt); }
+.t-col-label { font-size:.7rem; font-weight:700; margin-bottom:5px; }
+.t-quiz-col .t-col-label { color:var(--blue-dk); }
+.t-ques-col .t-col-label { color:var(--green-dk); }
+.t-col-text { font-size:.84rem; color:var(--text); line-height:1.6; }
+.t-toggle-row { display:none; } /* 토글 버튼 숨김 — 항상 열림 */
+.t-comment-area {
+  background:#F7F9FC; padding:10px 14px 12px;
+  border-top:1px solid var(--border);
+}
+.t-comment-list { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+.t-comment-item {
+  padding:7px 11px; border-radius:var(--radius-sm);
+  background:#F7F9FC; border-left:2px solid var(--border); font-size:.82rem;
+}
+.t-comment-item.teacher   { border-left-color:var(--blue); background:var(--blue-lt); }
+.t-comment-item.feedback  { border-left-color:#F59E0B; background:#FFFBEB; }
+.comment-item.feedback    { border-left-color:#F59E0B; background:#FFFBEB; }
+.comment-item.feedback .comment-author { color:#D97706; }
+.t-comment-meta { font-size:.72rem; color:var(--text-sub); margin-bottom:3px; font-weight:600; }
+.t-comment-input-row { display:flex; gap:7px; }
+.t-comment-input-row input {
+  flex:1; padding:8px 12px; border:1.5px solid var(--border);
+  border-radius:50px; font-size:.82rem; outline:none; transition:border-color var(--trans);
+}
+.t-comment-input-row input:focus { border-color:var(--blue); }
+.btn-t-comment {
+  padding:8px 15px; background:var(--blue); color:#fff;
+  font-size:.78rem; font-weight:700; border-radius:50px; transition:background var(--trans);
+}
+.btn-t-comment:hover { background:var(--blue-dk); }
+
+/* ============================================================
+   하단 고정 교사 버튼 (로그인 화면 이후에도 접근)
+============================================================ */
+.btn-teacher-fixed {
+  position:fixed; bottom:20px; right:20px; z-index:200;
+  padding:9px 18px; background:var(--pink); color:var(--text);
+  font-size:.78rem; font-weight:700; border-radius:20px;
+  box-shadow:0 3px 12px rgba(0,0,0,.1); transition:all var(--trans);
+}
+.btn-teacher-fixed:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(0,0,0,.14); }
+
+/* ============================================================
+   반응형
+============================================================ */
+@media (max-width: 900px) {
+  .main-content { grid-template-columns:1fr; padding:16px; }
+}
+@media (max-width: 768px) {
+  .class-student-list { grid-template-columns:1fr; }
+  .t-wall-list { grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width: 600px) {
+  .topbar { padding:12px 16px 0; }
+  .topbar-logo { font-size:1.2rem; }
+  .main-content { padding:12px 12px 24px; gap:14px; }
+  .my-log-cols  { grid-template-columns:1fr; }
+  .class-student-cols { grid-template-columns:1fr; }
+  .t-student-cols { grid-template-columns:1fr; }
+  .t-wall-list { grid-template-columns:1fr; }
+  .stamp-dot { width:9px; height:9px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     로그인 화면
+============================================================ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="ico">🔬</div>
+      <h1>과학 담벼락</h1>
+      <p>오늘도 과학적으로 생각해봐요</p>
+    </div>
+    <div class="login-field">
+      <label>학번</label>
+      <input type="text" id="inp-id" placeholder="학번 입력" inputmode="numeric" />
+    </div>
+    <div class="login-field">
+      <label>이름</label>
+      <input type="text" id="inp-name" placeholder="이름 입력" />
+    </div>
+    <div class="login-field">
+      <label>비밀번호</label>
+      <input type="password" id="inp-pw" placeholder="처음이면 원하는 비밀번호 설정" />
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <button class="btn-login" onclick="handleLogin()">로그인</button>
+    <button class="btn-teacher-link" onclick="openTeacherModal()">🎓 교사 대시보드</button>
+  </div>
+</div>
+
+<!-- 교사 모달 -->
+<div id="teacher-modal">
+  <div class="teacher-modal-box">
+    <h3>🎓 교사 대시보드</h3>
+    <p>교사용 비밀번호를 입력해주세요.</p>
+    <input type="password" id="teacher-pw" placeholder="교사 비밀번호" />
+    <div class="teacher-modal-err" id="teacher-modal-err"></div>
+    <div class="teacher-modal-btns">
+      <button class="btn-tlogin"  onclick="verifyTeacher()">확인</button>
+      <button class="btn-tcancel" onclick="closeTeacherModal()">취소</button>
+    </div>
+  </div>
+</div>
+
+<!-- 교사 대시보드 -->
+<div id="teacher-dashboard">
+  <header class="teacher-topbar">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <h1>🎓 교사 대시보드</h1>
+      <div class="class-btn-row" id="class-btn-row">
+        <span style="font-size:.8rem;color:var(--text-sub)">학급 로드 중…</span>
+      </div>
+    </div>
+    <div class="teacher-topbar-right">
+      <button class="btn-tclose" onclick="closeTeacherDashboard()">← 닫기</button>
+    </div>
+  </header>
+
+  <nav class="teacher-nav">
+    <button class="teacher-tab active" onclick="switchTeacherTab('wall',this)">📌 우리반 담벼락</button>
+    <button class="teacher-tab" onclick="switchTeacherTab('db',this)">🗃️ 학급 DB</button>
+    <button class="teacher-tab" onclick="switchTeacherTab('stamps',this)">🏅 도장 관리</button>
+  </nav>
+
+  <!-- 탭1: 우리반 담벼락 -->
+  <div class="teacher-page active" id="tpage-wall">
+    <div class="t-filter-row">
+      <label style="font-size:.82rem;color:var(--text-sub)">날짜</label>
+      <select id="t-wall-date" onchange="loadTeacherWall()">
+        <option value="">날짜 선택</option>
+      </select>
+      <button class="btn-refresh" onclick="loadTeacherWall()" title="새로고침">🔄</button>
+    </div>
+    <div id="t-wall-content">
+      <div class="empty-state"><div class="ico">📅</div><p>학급과 날짜를 선택해주세요</p></div>
+    </div>
+  </div>
+
+  <!-- 탭2: 학급 DB -->
+  <div class="teacher-page" id="tpage-db">
+    <div class="t-filter-row">
+      <select id="t-db-mode" onchange="onTeacherDbModeChange()">
+        <option value="date">날짜별</option>
+        <option value="student">학생별</option>
+      </select>
+      <select id="t-db-date" onchange="loadTeacherDb()">
+        <option value="">날짜 선택</option>
+      </select>
+      <select id="t-db-student" style="display:none" onchange="loadTeacherDb()">
+        <option value="">학생 선택</option>
+      </select>
+      <button class="btn-refresh" onclick="loadTeacherDb()" title="새로고침">🔄</button>
+    </div>
+    <div class="t-section-title">📋 제출 현황</div>
+    <div class="t-table-wrap">
+      <table class="t-table">
+        <thead>
+          <tr>
+            <th>학번</th><th>이름</th><th>날짜</th>
+            <th>퀴즈 문제</th><th>정답</th><th>오늘의 질문</th>
+            <th>피드백</th><th>도장</th><th>저장</th>
+          </tr>
+        </thead>
+        <tbody id="t-db-tbody">
+          <tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-sub)">조건을 선택해주세요</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 탭3: 도장 관리 -->
+  <div class="teacher-page" id="tpage-stamps">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="background:var(--blue-lt);border-radius:var(--radius-sm);padding:11px 15px;font-size:.82rem;line-height:1.75;flex:1">
+        <strong>🏅 도장 부여 방법</strong> — 원을 <b>클릭</b>하면 즉시 저장돼요.
+        20개(1세트) 완료 시 원이 리셋되고 새 세트가 시작돼요. 누적 수는 계속 표시돼요.
+      </div>
+      <button class="btn-refresh" onclick="loadStampManage()" title="새로고침" style="margin-left:10px">🔄</button>
+    </div>
+    <!-- 일괄 도장 부여 -->
+    <div class="bulk-stamp-bar">
+      <label>일괄 부여</label>
+      <select id="bulk-mode" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:.82rem;outline:none">
+        <option value="add">+ 추가</option>
+        <option value="set">= 설정</option>
+      </select>
+      <input class="bulk-stamp-input" type="number" id="bulk-stamp-val" min="0" value="1" placeholder="개수" />
+      <label style="font-size:.78rem;color:var(--text-sub)">개</label>
+      <button class="btn-bulk-save" onclick="saveBulkStamps()">일괄 저장</button>
+      <span id="bulk-result" style="font-size:.78rem;min-height:1em"></span>
+    </div>
+    <div class="stamp-grid" id="stamp-manage-grid">
+      <div class="empty-state"><div class="ico">👤</div><p>학급을 선택해주세요</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- 학생 앱 진입 후 교사 버튼 (우하단 고정) -->
+<button class="btn-teacher-fixed" id="btn-teacher-fixed" style="display:none" onclick="openTeacherModal()">🎓 교사</button>
+
+<!-- ============================================================
+     학생 앱
+============================================================ -->
+<div id="app">
+
+  <!-- 헤더 -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="topbar-left">
+        <div class="topbar-date" id="topbar-date"></div>
+        <div class="topbar-logo">🔬 과학 담벼락</div>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-name" id="display-name"></span>
+        <span id="stamp-reward" style="display:none" class="stamp-reward">🎉 상점 지급!</span>
+        <div style="display:flex;align-items:center;gap:0">
+          <div class="stamp-row" id="stamp-row">
+            <!-- JS로 생성 -->
+          </div>
+          <span class="stamp-total" id="stamp-total"></span>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 2열 -->
+  <div class="main-content">
+
+    <!-- 왼쪽: 나의 담벼락 -->
+    <div class="panel" id="panel-mine">
+      <div class="panel-header">
+        <div class="panel-title">📖 나의 담벼락</div>
+        <span class="chip chip-blue" id="submit-chip">오늘 제출 전</span>
+      </div>
+      <div class="panel-body">
+
+        <!-- 제출 폼 -->
+        <div class="submit-form" id="submit-form">
+          <div class="form-section">
+            <div class="form-label"><span style="color:var(--blue)">●</span> 오늘의 복습 퀴즈</div>
+            <textarea id="quiz-q" placeholder="문제를 여기에 적어보세요…" rows="2"></textarea>
+            <textarea id="quiz-a" placeholder="정답을 여기에 적어보세요…" rows="2"></textarea>
+          </div>
+          <div class="form-section">
+            <div class="form-label"><span style="color:var(--green)">●</span> 오늘의 질문 및 소감</div>
+            <textarea id="my-q" class="green" placeholder="궁금한 점, 느낀 점, 오늘 수업 소감을 자유롭게 적어보세요…" rows="3"></textarea>
+          </div>
+          <div class="submit-hint"  id="submit-hint"></div>
+          <div class="submit-result" id="submit-result"></div>
+          <button class="btn-submit-all" id="btn-submit-all" onclick="submitAll()">제출하기 →</button>
+        </div>
+
+        <!-- 구분선 -->
+        <div style="height:1px;background:var(--border);margin:4px 0"></div>
+
+        <!-- 내 로그 -->
+        <div class="my-log-list" id="my-log-list">
+          <div class="spinner-wrap"><div class="spinner"></div></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 오른쪽: 우리반 담벼락 -->
+    <div class="panel" id="panel-class">
+      <div class="panel-header">
+        <div class="panel-title">🏫 우리반 담벼락</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="live-badge" id="live-badge" style="display:none">
+            <div class="live-dot"></div>실시간
+          </div>
+          <div class="class-wall-filter">
+            <label>날짜</label>
+            <select id="class-date-select" onchange="onClassDateChange()">
+              <option value="">로드 중…</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body" id="class-wall-body">
+        <div class="spinner-wrap"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /app -->
+
+
+<script>
+/* ============================================================
+   설정
+============================================================ */
+const GAS_URL = "https://script.google.com/macros/s/AKfycbwJrEhdiYOdkwwgTURA7nL_UV2s77Ml2AxPH_Uq_NHZHDF9NEgm68buI5Ev4RXOVyA2/exec";
+
+/* ============================================================
+   GAS 통신 헬퍼
+============================================================ */
+async function callGAS(action, payload) {
+  const body = Object.assign({ action: action }, payload || {});
+  const res  = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+/* ============================================================
+   XSS 방지
+============================================================ */
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(new RegExp('"', 'g'), '&quot;');
+}
+
+/* ============================================================
+   날짜 포맷
+============================================================ */
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s);
+  if (isNaN(d)) return String(s);
+  const days = ['일','월','화','수','목','금','토'];
+  return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + days[d.getDay()] + '요일';
+}
+function fmtDateShort(s) {
+  if (!s) return '';
+  const d = new Date(s);
+  if (isNaN(d)) return String(s);
+  return (d.getMonth()+1) + '월 ' + d.getDate() + '일';
+}
+
+/* ============================================================
+   유틸
+============================================================ */
+function spinnerHTML() { return '<div class="spinner-wrap"><div class="spinner"></div></div>'; }
+function emptyHTML(msg) {
+  return '<div class="empty-state"><div class="ico">🌱</div><p>' + msg + '</p></div>';
+}
+
+/* ============================================================
+   로그인
+============================================================ */
+document.addEventListener('DOMContentLoaded', function() {
+  // Enter 키 지원
+  ['inp-id','inp-name','inp-pw'].forEach(function(id) {
+    document.getElementById(id).addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleLogin();
+    });
+  });
+  document.getElementById('teacher-pw').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') verifyTeacher();
+  });
+  // 세션 복구
+  var sid  = sessionStorage.getItem('user_id');
+  var sname = sessionStorage.getItem('user_name');
+  if (sid && sname) initApp(sid, sname);
+});
+
+async function handleLogin() {
+  var id   = document.getElementById('inp-id').value.trim();
+  var name = document.getElementById('inp-name').value.trim();
+  var pw   = document.getElementById('inp-pw').value;
+  var errEl = document.getElementById('login-err');
+  var btn   = document.querySelector('.btn-login');
+
+  if (!id || !name || !pw) {
+    errEl.textContent = '⚠️ 학번, 이름, 비밀번호를 모두 입력해주세요.';
+    return;
+  }
+  btn.disabled = true; btn.textContent = '확인 중…'; errEl.textContent = '';
+  try {
+    var data = await callGAS('login', { userId: id, userName: name, password: pw });
+    if (data.success) {
+      sessionStorage.setItem('user_id', id);
+      sessionStorage.setItem('user_name', name);
+      initApp(id, name);
+    } else {
+      errEl.textContent = '🔒 ' + (data.message || '로그인에 실패했어요.');
+    }
+  } catch(e) {
+    errEl.textContent = '⚠️ 서버 연결에 실패했어요.';
+  }
+  btn.disabled = false; btn.textContent = '로그인';
+}
+
+function handleLogout() {
+  sessionStorage.clear();
+  stopPolling();
+  location.reload();
+}
+
+/* ============================================================
+   앱 초기화
+============================================================ */
+function initApp(id, name) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  // 학생 화면에서 교사 버튼 숨김
+
+  // 이름
+  document.getElementById('display-name').textContent = id + ' ' + name;
+
+  // 날짜
+  var now  = new Date();
+  var days = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+  document.getElementById('topbar-date').textContent =
+    now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()];
+
+  // 도장판 20개 생성
+  var row = document.getElementById('stamp-row');
+  row.innerHTML = '';
+  for (var i = 0; i < 20; i++) {
+    var dot = document.createElement('div');
+    dot.className = 'stamp-dot';
+    dot.dataset.idx = i;
+    row.appendChild(dot);
+  }
+
+  // 데이터 로드
+  fetchProfile(id);
+  loadTodayDraft(id);
+  loadMyLogs(id);
+  loadDateOptions(id);
+}
+
+/* ============================================================
+   프로필 (도장 수)
+============================================================ */
+async function fetchProfile(userId) {
+  try {
+    var data = await callGAS('getProfile', { userId: userId });
+    if (data.success) updateStamps(data.stamps || 0);
+  } catch(e) {}
+}
+
+function updateStamps(total) {
+  // 원 표시: 누적 % 20 기준 현재 세트 위치
+  var display = total % 20;
+  if (display === 0 && total > 0) display = 20;
+  var dots = document.querySelectorAll('#stamp-row .stamp-dot');
+  dots.forEach(function(dot, i) {
+    var shouldFill = i < display;
+    if (shouldFill && !dot.classList.contains('filled')) {
+      setTimeout(function() {
+        dot.classList.add('filled', 'just-filled');
+        setTimeout(function() { dot.classList.remove('just-filled'); }, 900);
+      }, i * 60);
+    } else if (!shouldFill) {
+      dot.classList.remove('filled', 'just-filled');
+    }
+  });
+
+  // 누적 표시
+  var totalEl = document.getElementById('stamp-total');
+  if (totalEl) totalEl.textContent = '/ 누적 ' + total + '개';
+
+  // 상점 지급 메시지 — localStorage에 기록, 선생님이 줄이기 전까지 유지
+  var uid = sessionStorage.getItem('user_id') || 'user';
+  var sets = Math.floor(total / 20);
+  var rewardKey = 'reward_' + uid;
+  var shownSets = parseInt(localStorage.getItem(rewardKey) || '0');
+
+  if (sets > shownSets) {
+    // 새 세트 달성 — 메시지 표시 + localStorage 갱신
+    localStorage.setItem(rewardKey, String(sets));
+    showStampReward(sets);
+  } else if (sets > 0 && shownSets >= sets) {
+    // 이미 달성한 세트 — 메시지 유지 (페이지 로드 시)
+    showStampReward(sets);
+  }
+}
+
+function showStampReward(sets) {
+  var el = document.getElementById('stamp-reward');
+  if (!el) return;
+  el.textContent = '🎉 상점 지급! (' + sets + '세트)';
+  el.style.display = '';
+  el.style.opacity = '1';
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = 'rewardPop .4s ease';
+  // 사라지지 않음 — 선생님이 도장 줄이면 숨겨짐
+}
+
+function checkRewardReset(total) {
+  // 도장이 줄었거나 0이면 메시지 숨기고 localStorage 초기화
+  var uid = sessionStorage.getItem('user_id') || 'user';
+  var sets = Math.floor(total / 20);
+  var rewardKey = 'reward_' + uid;
+  var shownSets = parseInt(localStorage.getItem(rewardKey) || '0');
+  if (sets < shownSets) {
+    localStorage.setItem(rewardKey, String(sets));
+    if (sets === 0) {
+      var el = document.getElementById('stamp-reward');
+      if (el) el.style.display = 'none';
+    }
+  }
+}
+
+/* ============================================================
+   오늘 초안 로드 (수정 모드)
+============================================================ */
+async function loadTodayDraft(userId) {
+  var today = new Date().toISOString().split('T')[0];
+  try {
+    var data = await callGAS('getTodayDraft', { userId: userId, date: today });
+    if (data.success && data.draft) {
+      var d = data.draft;
+      document.getElementById('quiz-q').value = d.quizQuestion || '';
+      document.getElementById('quiz-a').value = d.answer       || '';
+      document.getElementById('my-q').value   = d.question     || '';
+      document.getElementById('btn-submit-all').textContent = '수정하기 →';
+      document.getElementById('submit-hint').textContent    = '오늘 제출한 내용이 있어요. 수정 후 다시 저장할 수 있어요.';
+      document.getElementById('submit-chip').textContent    = '오늘 제출 완료';
+      document.getElementById('submit-chip').className      = 'chip chip-green';
+    }
+  } catch(e) {}
+}
+
+/* ============================================================
+   통합 제출
+============================================================ */
+async function submitAll() {
+  var quizQ  = document.getElementById('quiz-q').value.trim();
+  var answer = document.getElementById('quiz-a').value.trim();
+  var myQ    = document.getElementById('my-q').value.trim();
+  var resEl  = document.getElementById('submit-result');
+  var btn    = document.getElementById('btn-submit-all');
+
+  if (!quizQ || !answer || !myQ) {
+    resEl.textContent = '⚠️ 퀴즈(문제+정답)와 오늘의 질문 및 소감을 모두 작성해주세요.';
+    resEl.className = 'submit-result err'; return;
+  }
+  btn.disabled = true; resEl.textContent = '저장 중…'; resEl.className = 'submit-result';
+
+  try {
+    var userId   = sessionStorage.getItem('user_id');
+    var userName = sessionStorage.getItem('user_name');
+    var data = await callGAS('submitAll', {
+      userId: userId, userName: userName,
+      quizQuestion: quizQ, answer: answer, question: myQ,
+      date: new Date().toISOString()
+    });
+    if (data.success) {
+      resEl.textContent = data.updated ? '✅ 수정 완료!' : '✅ 제출 완료!';
+      resEl.className = 'submit-result ok';
+      document.getElementById('btn-submit-all').textContent = '수정하기 →';
+      document.getElementById('submit-hint').textContent    = '오늘 제출한 내용이 있어요. 수정 후 다시 저장할 수 있어요.';
+      document.getElementById('submit-chip').textContent    = '오늘 제출 완료';
+      document.getElementById('submit-chip').className      = 'chip chip-green';
+      playSound('submit');
+      loadMyLogs(userId);
+    } else throw new Error(data.message || '서버 오류');
+  } catch(e) {
+    resEl.textContent = '❌ ' + e.message; resEl.className = 'submit-result err';
+  }
+  btn.disabled = false;
+}
+
+/* ============================================================
+   나의 담벼락 — 전체 로그
+============================================================ */
+async function loadMyLogs(userId) {
+  var el = document.getElementById('my-log-list');
+  el.innerHTML = spinnerHTML();
+  try {
+    var data = await callGAS('getAllMyPosts', { userId: userId });
+    if (!data.success || !data.myPosts.length) {
+      el.innerHTML = emptyHTML('아직 제출한 내용이 없어요 ✏️'); return;
+    }
+    el.innerHTML = data.myPosts.map(function(p, idx) {
+      var spoilerId = 'sp-' + idx;
+      // 선생님 피드백 → 노랑 댓글
+      var fbHTML = p.feedback
+        ? '<div class="comment-item feedback">'
+          + '<div class="comment-meta"><span class="comment-author">🎓 선생님 피드백</span></div>'
+          + '<div class="comment-text">' + esc(p.feedback) + '</div></div>'
+        : '';
+      // 해당 날짜 댓글 (읽기 전용)
+      var cmtsHTML = (p.comments || []).map(function(c) {
+        if (c.deleted) return '<div class="comment-item deleted"><div class="comment-deleted">삭제된 댓글</div></div>';
+        return '<div class="comment-item' + (c.isTeacher ? ' teacher' : '') + '">'
+          + '<div class="comment-meta">'
+          + '<span class="comment-author">' + (c.isTeacher ? '🎓 선생님' : '👤 ' + esc(c.author)) + '</span>'
+          + '<span class="comment-date">' + fmtDateShort(c.date) + '</span>'
+          + '</div><div class="comment-text">' + esc(c.text) + '</div></div>';
+      }).join('');
+      var commentBlock = (fbHTML || cmtsHTML)
+        ? '<div class="comment-section" style="border-radius:0 0 var(--radius-sm) var(--radius-sm)">'
+          + '<div class="comment-list">' + fbHTML + cmtsHTML + '</div></div>'
+        : '';
+      return '<div class="my-log-item">'
+        + '<div class="my-log-date">' + fmtDate(p.date) + '</div>'
+        + '<div class="my-log-cols">'
+        + '<div class="my-log-col quiz-col">'
+        + '<div class="my-log-col-label">💡 복습 퀴즈</div>'
+        + '<div class="my-log-q">Q. ' + esc(p.quizQuestion || '—') + '</div>'
+        + '<button class="spoiler-btn" onclick="toggleSpoiler(\'' + spoilerId + '\',this)">🔒 정답 보기</button>'
+        + '<div class="spoiler-content" id="' + spoilerId + '">A. ' + esc(p.answer || '—') + '</div>'
+        + '</div>'
+        + '<div class="my-log-col question-col">'
+        + '<div class="my-log-col-label">❓ 오늘의 질문 및 소감</div>'
+        + '<div class="my-log-a">' + esc(p.question || '—') + '</div>'
+        + '</div>'
+        + '</div>'
+        + commentBlock
+        + '</div>';
+    }).join('');
+  } catch(e) { el.innerHTML = emptyHTML('로드 실패: ' + e.message); }
+}
+
+function toggleSpoiler(id, btn) {
+  var el = document.getElementById(id);
+  var open = el.classList.toggle('open');
+  btn.textContent = open ? '🔓 정답 숨기기' : '🔒 정답 보기';
+}
+
+/* ============================================================
+   날짜 드롭다운 — 우리반 담벼락
+============================================================ */
+var _pollTimer = null;
+
+async function loadDateOptions() {
+  var sel = document.getElementById('class-date-select');
+  try {
+    var data = await callGAS('getDateList', {});
+    sel.innerHTML = '<option value="">날짜 선택</option>';
+    (data.dates || []).forEach(function(d) {
+      var opt = document.createElement('option');
+      opt.value = d; opt.textContent = fmtDateShort(d);
+      sel.appendChild(opt);
+    });
+    // 가장 최근 날짜 자동 선택
+    if (data.dates && data.dates.length > 0) {
+      sel.value = data.dates[0];
+      onClassDateChange();
+    }
+  } catch(e) { sel.innerHTML = '<option value="">로드 실패</option>'; }
+}
+
+function onClassDateChange() {
+  var date = document.getElementById('class-date-select').value;
+  stopPolling();
+  if (!date) return;
+  loadClassWall(date);
+  // 오늘 날짜면 30초 폴링
+  var today = new Date().toISOString().split('T')[0];
+  if (date === today) {
+    document.getElementById('live-badge').style.display = '';
+    _pollTimer = setInterval(function() { loadClassWall(date); }, 30000);
+  } else {
+    document.getElementById('live-badge').style.display = 'none';
+  }
+}
+
+function stopPolling() {
+  if (_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
+  document.getElementById('live-badge').style.display = 'none';
+}
+
+function refreshClassWall() {
+  var date = document.getElementById('class-date-select').value;
+  if (!date) return;
+  loadClassWall(date);
+}
+
+/* ============================================================
+   우리반 담벼락 렌더
+============================================================ */
+async function loadClassWall(date) {
+  var body = document.getElementById('class-wall-body');
+  var userId = sessionStorage.getItem('user_id');
+  // 처음 로드할 때만 스피너
+  if (body.innerHTML === '' || body.innerHTML === spinnerHTML())
+    body.innerHTML = spinnerHTML();
+  try {
+    var data = await callGAS('getWall', { date: date, userId: userId });
+    if (!data.success) { body.innerHTML = emptyHTML('로드 실패'); return; }
+
+    // 학생별 그룹핑 — userId 기준으로 합치기
+    // classPosts: 제출 시트 (quiz + question 모두 포함)
+    // questions: 질문 시트 (댓글 포함)
+    var studentMap = {};
+    (data.classPosts || []).forEach(function(p) {
+      var key = String(p.userId || p.userName);
+      if (!studentMap[key]) studentMap[key] = { userId: p.userId, userName: p.userName, quiz: null, question: null, comments: [] };
+      studentMap[key].quiz = p;
+      // 제출 시트에 질문도 있으면 기본값으로 사용
+      if (p.question) studentMap[key].questionText = p.question;
+    });
+    (data.questions || []).forEach(function(q) {
+      var key = String(q.userId || q.userName);
+      if (!studentMap[key]) studentMap[key] = { userId: q.userId, userName: q.userName, quiz: null, question: null, comments: [] };
+      studentMap[key].question = q;
+      studentMap[key].questionText = q.question; // 질문 시트 우선
+    });
+
+    var names = Object.keys(studentMap);
+    if (!names.length) { body.innerHTML = emptyHTML('아직 제출한 친구가 없어요'); return; }
+
+    body.innerHTML = '<div class="class-student-list">' +
+      names.map(function(name) {
+        var s = studentMap[name];
+        var qData = s.quiz     || {};
+        var aData = s.question || {};
+        var qId   = aData.id   || ('q-' + name);
+        var comments = aData.comments || [];
+        var commentCount = comments.filter(function(c) { return !c.deleted; }).length;
+
+        var commentsHTML = comments.map(function(c) {
+          if (c.deleted) return '<div class="comment-item deleted"><div class="comment-deleted">삭제된 댓글입니다.</div></div>';
+          var myId = sessionStorage.getItem('user_id');
+          var isMine = String(c.userId) === String(myId) && !c.isTeacher;
+          var editBtns = isMine
+            ? '<button class="btn-edit-comment" data-cid="' + esc(c.commentId) + '" data-qid="' + esc(qId) + '" onclick="startEditComment(this.dataset.cid,this.dataset.qid)">수정</button>'
+              + '<button class="btn-del-comment" data-cid="' + esc(c.commentId) + '" onclick="deleteComment(this.dataset.cid)">삭제</button>'
+            : '';
+          return '<div class="comment-item' + (c.isTeacher ? ' teacher' : '') + '" id="ci-' + esc(c.commentId) + '">'
+            + '<div class="comment-meta">'
+            + '<span class="comment-author">' + (c.isTeacher ? '🎓 선생님' : '👤 ' + esc(c.author)) + '</span>'
+            + '<span class="comment-date">' + fmtDateShort(c.date) + '</span>'
+            + editBtns
+            + '</div>'
+            + '<div class="comment-text" id="ct-' + esc(c.commentId) + '">' + esc(c.text) + '</div>'
+            + '</div>';
+        }).join('');
+
+        // 학번+이름, questionText 우선 사용
+        var cardUid  = s.userId || (s.quiz ? String(s.quiz.userId||'') : '');
+        var cardName = s.userName || name;
+        var qText    = s.questionText || (aData.question) || '—';
+        var spoilKey = esc((cardUid + cardName).replace(/[\s'"]/g,''));
+
+        return '<div class="class-student-card">'
+          + '<div class="class-student-name">👤 ' + esc(String(cardUid)) + ' ' + esc(cardName) + '</div>'
+          + '<div class="class-student-cols">'
+          + '<div class="class-col q-col">'
+          + '<div class="class-col-label">💡 복습 퀴즈</div>'
+          + '<div class="class-col-text" style="font-size:.78rem;margin-bottom:4px">Q. ' + esc(qData.quizQuestion || '—') + '</div>'
+          + '<button class="spoiler-btn" onclick="toggleSpoiler(\'cls-sp-' + spoilKey + '\',this)">🔒 정답 보기</button>'
+          + '<div class="spoiler-content" id="cls-sp-' + spoilKey + '">A. ' + esc(qData.answer || '—') + '</div>'
+          + '</div>'
+          + '<div class="class-col a-col">'
+          + '<div class="class-col-label">❓ 오늘의 질문 및 소감</div>'
+          + '<div class="class-col-text">' + esc(qText) + '</div>'
+          + '</div>'
+          + '</div>'
+          // 댓글 영역 — 항상 열림
+          + '<div class="comment-section">'
+          + '<div class="comment-list" id="cl-' + esc(qId) + '">' + commentsHTML + '</div>'
+          + '<div class="comment-input-row">'
+          + '<input type="text" id="cin-' + esc(qId) + '" placeholder="댓글 달기…" />'
+          + '<button class="btn-comment-submit" data-qid="' + esc(qId) + '" onclick="submitComment(this.dataset.qid,this)">등록</button>'
+          + '</div></div>'
+          + '</div>';
+      }).join('')
+      + '</div>';
+  } catch(e) { body.innerHTML = emptyHTML('로드 실패: ' + e.message); }
+}
+
+/* ============================================================
+   댓글 토글
+============================================================ */
+function toggleComments(qId, btn) {
+  var sec = document.getElementById('cs-' + qId);
+  if (!sec) return;
+  var isOpen = sec.classList.toggle('open');
+  btn.classList.toggle('open', isOpen);
+  btn.textContent = isOpen ? '🔼 댓글 닫기' : '💬 댓글 열기';
+}
+
+/* ============================================================
+   댓글 제출
+============================================================ */
+async function submitComment(qId, btn) {
+  var input  = document.getElementById('cin-' + qId);
+  var text   = input ? input.value.trim() : '';
+  if (!text) return;
+  var userId   = sessionStorage.getItem('user_id');
+  var userName = sessionStorage.getItem('user_name');
+
+  // 댓글 1개 제한 — 이미 내 댓글이 있으면 입력창 비활성
+  var list = document.getElementById('cl-' + qId);
+  if (list) {
+    var items = list.querySelectorAll('.comment-item:not(.deleted)');
+    for (var mi = 0; mi < items.length; mi++) {
+      var au = items[mi].querySelector('.comment-author');
+      if (au && au.textContent.indexOf(userId) >= 0 && !items[mi].classList.contains('teacher') && !items[mi].classList.contains('feedback')) {
+        if (input) { input.disabled = true; input.placeholder = '댓글을 이미 작성했어요'; }
+        btn.disabled = true; return;
+      }
+    }
+  }
+
+  btn.disabled = true;
+  try {
+    var data = await callGAS('submitComment', {
+      questionId: qId, author: userId + ' ' + userName, userId: userId,
+      text: text, date: new Date().toISOString(), isTeacher: false
+    });
+    if (data.success) {
+      var div = document.createElement('div');
+      div.className = 'comment-item';
+      div.id = 'ci-' + data.commentId;
+      div.innerHTML = '<div class="comment-meta">'
+        + '<span class="comment-author">👤 ' + esc(userId + ' ' + userName) + '</span>'
+        + '<span class="comment-date">방금 전</span>'
+        + '<button class="btn-edit-comment" data-cid="' + data.commentId + '" data-qid="' + esc(qId) + '" onclick="startEditComment(this.dataset.cid,this.dataset.qid)">수정</button>'
+        + '<button class="btn-del-comment" data-cid="' + data.commentId + '" onclick="deleteComment(this.dataset.cid)">삭제</button>'
+        + '</div>'
+        + '<div class="comment-text" id="ct-' + data.commentId + '">' + esc(text) + '</div>';
+      if (list) list.appendChild(div);
+      // 등록 후 입력창 비활성 (1개 제한)
+      if (input) { input.value = ''; input.disabled = true; input.placeholder = '댓글을 이미 작성했어요'; }
+      btn.disabled = true;
+      playSound('comment');
+    }
+  } catch(e) { alert('등록 실패'); btn.disabled = false; }
+}
+
+/* ============================================================
+   댓글 수정/삭제
+============================================================ */
+function startEditComment(cid, qid) {
+  var textEl = document.getElementById('ct-' + cid);
+  if (!textEl) return;
+  var original = textEl.textContent;
+  var wrap = document.createElement('div');
+  wrap.id = 'ew-' + cid;
+  wrap.dataset.original = original;
+  wrap.innerHTML = '<textarea style="width:100%;padding:6px;border:1.5px solid var(--blue);border-radius:6px;font-size:.82rem;resize:none;outline:none" rows="2" id="eta-' + cid + '">' + esc(original) + '</textarea>'
+    + '<div style="display:flex;gap:6px;margin-top:5px">'
+    + '<button onclick="saveEditComment(\'' + cid + '\')" style="padding:4px 12px;background:var(--blue);color:#fff;font-size:.76rem;font-weight:700;border-radius:5px;border:none;cursor:pointer">저장</button>'
+    + '<button onclick="cancelEditComment(\'' + cid + '\')" style="padding:4px 10px;background:transparent;color:var(--text-sub);font-size:.76rem;border:1.5px solid var(--border);border-radius:5px;cursor:pointer">취소</button>'
+    + '</div>';
+  textEl.replaceWith(wrap);
+}
+function cancelEditComment(cid) {
+  var wrap = document.getElementById('ew-' + cid);
+  if (!wrap) return;
+  var p = document.createElement('div');
+  p.className = 'comment-text'; p.id = 'ct-' + cid;
+  p.textContent = wrap.dataset.original || '';
+  wrap.replaceWith(p);
+}
+async function saveEditComment(cid) {
+  var ta   = document.getElementById('eta-' + cid);
+  var text = ta ? ta.value.trim() : '';
+  if (!text) return;
+  try {
+    var data = await callGAS('editComment', { commentId: cid, text: text });
+    if (data.success) {
+      var wrap = document.getElementById('ew-' + cid);
+      var p = document.createElement('div');
+      p.className = 'comment-text'; p.id = 'ct-' + cid;
+      p.textContent = text;
+      wrap.replaceWith(p);
+      playSound('comment');
+    }
+  } catch(e) { alert('수정 실패'); }
+}
+async function deleteComment(cid) {
+  if (!confirm('댓글을 삭제할까요?')) return;
+  try {
+    var data = await callGAS('deleteComment', { commentId: cid });
+    if (data.success) {
+      var item = document.getElementById('ci-' + cid);
+      if (item) {
+        item.className = 'comment-item deleted';
+        item.innerHTML = '<div class="comment-deleted">삭제된 댓글입니다.</div>';
+      }
+    }
+  } catch(e) { alert('삭제 실패'); }
+}
+
+/* ============================================================
+   효과음
+============================================================ */
+function playSound(type) {
+  try {
+    var ctx  = new (window.AudioContext || window.webkitAudioContext)();
+    var osc  = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === 'submit') {
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime + .12);
+      gain.gain.setValueAtTime(.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .35);
+    } else {
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      gain.gain.setValueAtTime(.07, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .2);
+    }
+    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + .4);
+  } catch(e) {}
+}
+
+/* ============================================================
+   교사 모달
+============================================================ */
+function openTeacherModal() {
+  document.getElementById('teacher-modal').classList.add('open');
+  document.getElementById('teacher-pw').value = '';
+  document.getElementById('teacher-modal-err').textContent = '';
+  setTimeout(function() { document.getElementById('teacher-pw').focus(); }, 100);
+}
+function closeTeacherModal() {
+  document.getElementById('teacher-modal').classList.remove('open');
+}
+async function verifyTeacher() {
+  var pw  = document.getElementById('teacher-pw').value;
+  var err = document.getElementById('teacher-modal-err');
+  var btn = document.querySelector('.btn-tlogin');
+  if (!pw) { err.textContent = '비밀번호를 입력해주세요.'; return; }
+  btn.disabled = true; btn.textContent = '확인 중…'; err.textContent = '';
+  try {
+    var data = await callGAS('verifyTeacher', { password: pw });
+    if (data.success) { closeTeacherModal(); openTeacherDashboard(); }
+    else { err.textContent = '🔒 비밀번호가 맞지 않아요.'; }
+  } catch(e) { err.textContent = '⚠️ 서버 연결 실패'; }
+  btn.disabled = false; btn.textContent = '확인';
+}
+
+/* ============================================================
+   교사 대시보드
+============================================================ */
+async function openTeacherDashboard() {
+  document.getElementById('teacher-dashboard').classList.add('open');
+  await loadClassButtons();
+  // 학급 미선택 상태로 시작 — 데이터 로드 안 함
+}
+function closeTeacherDashboard() {
+  document.getElementById('teacher-dashboard').classList.remove('open');
+}
+
+async function loadClassButtons() {
+  var row = document.getElementById('class-btn-row');
+  row.innerHTML = '<span style="font-size:.8rem;color:var(--text-sub)">로드 중…</span>';
+  try {
+    var data = await callGAS('getClasses', {});
+    var classes = data.classes || ['전체'];
+    row.innerHTML = classes.map(function(c) {
+      return '<button class="btn-class" data-cls="' + esc(c) + '" onclick="selectClass(this)">' + esc(c) + '</button>';
+    }).join('');
+  } catch(e) {
+    row.innerHTML = '<span style="font-size:.8rem;color:#E05050">학급 로드 실패</span>';
+  }
+}
+
+function getSelectedClass() {
+  var active = document.querySelector('.btn-class.active');
+  return active ? (active.dataset.cls || active.textContent.trim()) : '';
+}
+
+async function selectClass(btn) {
+  document.querySelectorAll('.btn-class').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  var cls = btn.dataset.cls;
+  // 현재 활성 탭 기준으로 데이터 로드
+  var activeTab = document.querySelector('.teacher-tab.active');
+  if (!activeTab) return;
+  var tabId = activeTab.textContent.includes('담벼락') ? 'wall'
+            : activeTab.textContent.includes('DB')     ? 'db'
+            : 'stamps';
+  if (tabId === 'wall')   { await loadTeacherWallDates(); loadTeacherWall(); }
+  if (tabId === 'db')     { await loadTeacherDbDates(); await loadTeacherStudents(); }
+  if (tabId === 'stamps') { loadStampManage(); }
+}
+
+function switchTeacherTab(tabId, btn) {
+  document.querySelectorAll('.teacher-tab').forEach(function(b) { b.classList.remove('active'); });
+  document.querySelectorAll('.teacher-page').forEach(function(p) { p.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('tpage-' + tabId).classList.add('active');
+  var cls = getSelectedClass();
+  if (!cls) return; // 학급 미선택이면 로드 안 함
+  if (tabId === 'wall')   { loadTeacherWallDates(); }
+  if (tabId === 'db')     { loadTeacherDbDates(); loadTeacherStudents(); }
+  if (tabId === 'stamps') { loadStampManage(); }
+}
+
+/* ──────────────────────────────────────────
+   교사 담벼락
+────────────────────────────────────────── */
+async function loadTeacherWallDates() {
+  var sel = document.getElementById('t-wall-date');
+  try {
+    var data = await callGAS('getDateList', {});
+    sel.innerHTML = '<option value="">날짜 선택</option>';
+    (data.dates || []).forEach(function(d) {
+      var opt = document.createElement('option');
+      opt.value = d; opt.textContent = fmtDateShort(d);
+      sel.appendChild(opt);
+    });
+    // 가장 최근 날짜 자동 선택
+    if (data.dates && data.dates.length > 0) {
+      sel.value = data.dates[0];
+      loadTeacherWall();
+    }
+  } catch(e) {}
+}
+
+async function loadTeacherWall() {
+  var date = document.getElementById('t-wall-date').value;
+  var cls  = getSelectedClass();
+  var el   = document.getElementById('t-wall-content');
+  if (!date || !cls) { el.innerHTML = emptyHTML('학급과 날짜를 선택해주세요'); return; }
+  el.innerHTML = spinnerHTML();
+  try {
+    var data = await callGAS('getWall', { date: date, userId: '', classFilter: cls });
+    if (!data.success) { el.innerHTML = emptyHTML('로드 실패'); return; }
+
+    // userId 기준 합치기 + classPosts.question 활용
+    var studentMap = {};
+    (data.classPosts || []).forEach(function(p) {
+      var key = String(p.userId || p.userName);
+      if (!studentMap[key]) studentMap[key] = { userId: p.userId, userName: p.userName, quiz: null, question: null, questionText: '' };
+      studentMap[key].quiz = p;
+      if (p.question) studentMap[key].questionText = p.question;
+    });
+    (data.questions || []).forEach(function(q) {
+      var key = String(q.userId || q.userName);
+      if (!studentMap[key]) studentMap[key] = { userId: q.userId, userName: q.userName, quiz: null, question: null, questionText: '' };
+      studentMap[key].question = q;
+      studentMap[key].questionText = q.question; // 질문 시트 우선
+    });
+
+    var names = Object.keys(studentMap);
+    if (!names.length) { el.innerHTML = emptyHTML('제출한 학생이 없어요'); return; }
+
+    el.innerHTML = '<div class="t-wall-list">' +
+      names.map(function(name) {
+        var s    = studentMap[name];
+        var qd   = s.quiz     || {};
+        var ad   = s.question || {};
+        var qId  = (ad.id) || ('tq-' + name);
+        var comments = (ad.comments || []);
+
+        var commentsHTML = comments.map(function(c) {
+          if (c.deleted) return '<div class="t-comment-item"><span style="color:#AAB4C0;font-style:italic;font-size:.78rem">삭제된 댓글</span></div>';
+          return '<div class="t-comment-item' + (c.isTeacher ? ' teacher' : '') + '">'
+            + '<div class="t-comment-meta">' + (c.isTeacher ? '🎓 선생님' : '👤 ' + esc(c.author)) + '</div>'
+            + '<div>' + esc(c.text) + '</div>'
+            + '</div>';
+        }).join('');
+
+        var tCardUid  = s.userId || (qd.userId ? String(qd.userId) : '') || name;
+        var tCardName = s.userName || name;
+        var tQText    = s.questionText || (ad ? ad.question : '') || '—';
+
+        return '<div class="t-student-card">'
+          + '<div class="t-student-header">👤 ' + esc(String(tCardUid)) + ' ' + esc(tCardName) + '</div>'
+          + '<div class="t-student-cols">'
+          + '<div class="t-col t-quiz-col"><div class="t-col-label">💡 복습 퀴즈</div>'
+          + '<div class="t-col-text" style="font-size:.76rem">Q. ' + esc(qd.quizQuestion || '—') + '</div>'
+          + '<div class="t-col-text">A. ' + esc(qd.answer || '—') + '</div></div>'
+          + '<div class="t-col t-ques-col"><div class="t-col-label">❓ 오늘의 질문 및 소감</div>'
+          + '<div class="t-col-text">' + esc(tQText) + '</div></div>'
+          + '</div>'
+          + '<div class="t-comment-area">'
+          + '<div class="t-comment-list">' + commentsHTML + '</div>'
+          + '<div class="t-comment-input-row">'
+          + '<input type="text" id="tcin-' + esc(qId) + '" placeholder="교사 댓글 달기…" />'
+          + '<button class="btn-t-comment" data-qid="' + esc(qId) + '" onclick="submitTeacherComment(this.dataset.qid,this)">등록</button>'
+          + '</div></div>'
+          + '</div>';
+      }).join('')
+      + '</div>';
+  } catch(e) { el.innerHTML = emptyHTML('로드 실패: ' + e.message); }
+}
+
+function toggleTeacherComments(qId, btn) {
+  var sec = document.getElementById('tca-' + qId);
+  if (!sec) return;
+  var isOpen = sec.classList.toggle('open');
+  btn.classList.toggle('open', isOpen);
+  btn.textContent = isOpen ? '🔼 댓글 닫기' : '💬 댓글 열기';
+}
+
+async function submitTeacherComment(qId, btn) {
+  var input = document.getElementById('tcin-' + qId);
+  var text  = input ? input.value.trim() : '';
+  if (!text) return;
+  btn.disabled = true;
+  try {
+    var data = await callGAS('submitComment', {
+      questionId: qId, author: '선생님', userId: 'teacher',
+      text: text, date: new Date().toISOString(), isTeacher: true
+    });
+    if (data.success) {
+      var list = input.closest('.t-comment-area').querySelector('.t-comment-list');
+      var div  = document.createElement('div');
+      div.className = 't-comment-item teacher';
+      div.innerHTML = '<div class="t-comment-meta">🎓 선생님</div><div>' + esc(text) + '</div>';
+      list.appendChild(div);
+      input.value = '';
+      playSound('comment');
+    }
+  } catch(e) { alert('등록 실패'); }
+  btn.disabled = false;
+}
+
+/* ──────────────────────────────────────────
+   교사 학급 DB
+────────────────────────────────────────── */
+async function loadTeacherDbDates() {
+  var sel = document.getElementById('t-db-date');
+  try {
+    var data = await callGAS('getDateList', {});
+    sel.innerHTML = '<option value="">날짜 선택</option>';
+    (data.dates || []).forEach(function(d) {
+      var opt = document.createElement('option');
+      opt.value = d; opt.textContent = fmtDateShort(d); sel.appendChild(opt);
+    });
+  } catch(e) {}
+}
+async function loadTeacherStudents() {
+  var sel = document.getElementById('t-db-student');
+  var cls = getSelectedClass();
+  try {
+    var data = await callGAS('getStudentList', { classFilter: cls });
+    sel.innerHTML = '<option value="">학생 선택</option>';
+    (data.students || []).forEach(function(s) {
+      var opt = document.createElement('option');
+      opt.value = s.userId;
+      opt.textContent = s.userId + ' ' + s.userName;
+      sel.appendChild(opt);
+    });
+  } catch(e) {}
+}
+function onTeacherDbModeChange() {
+  var mode = document.getElementById('t-db-mode').value;
+  document.getElementById('t-db-date').style.display    = mode === 'date'    ? '' : 'none';
+  document.getElementById('t-db-student').style.display = mode === 'student' ? '' : 'none';
+}
+async function loadTeacherDb() {
+  var mode  = document.getElementById('t-db-mode').value;
+  var date  = document.getElementById('t-db-date').value;
+  var stuId = document.getElementById('t-db-student').value;
+  var cls   = getSelectedClass();
+  var tbody = document.getElementById('t-db-tbody');
+  if (!date && !stuId) return;
+  tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px">' + spinnerHTML() + '</td></tr>';
+  try {
+    var params = mode === 'date'
+      ? { date: date, classFilter: cls }
+      : { userId: stuId, classFilter: cls };
+    var data = await callGAS('getTeacherData', params);
+    if (!data.success || !data.rows || !data.rows.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--text-sub)">해당 조건의 제출 내역이 없어요</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.rows.map(function(r, i) {
+      return '<tr>'
+        + '<td style="font-weight:600">' + esc(String(r.userId)) + ' ' + esc(String(r.userName)) + '</td>'
+        + '<td style="white-space:nowrap;font-size:.76rem">' + fmtDateShort(r.date) + '</td>'
+        + '<td style="max-width:120px;font-size:.8rem">' + esc(r.quizQuestion || '—') + '</td>'
+        + '<td style="max-width:120px;font-size:.8rem">' + esc(r.answer || '—') + '</td>'
+        + '<td style="max-width:120px;font-size:.8rem">' + esc(r.question || '—') + '</td>'
+        + '<td><textarea class="t-feedback-input" id="tfb-' + i + '" rows="2">' + esc(r.feedback || '') + '</textarea></td>'
+        + '<td style="text-align:center"><strong>' + (Number(r.stamps)||0) + '</strong><div style="font-size:.66rem;color:var(--text-sub)">누적</div></td>'
+        + '<td><button class="btn-save-row" data-uid="' + esc(String(r.userId)) + '" data-date="' + esc(String(r.date)) + '" data-idx="' + i + '" data-saved="0" onclick="saveDbRow(this.dataset.uid,this.dataset.date,this.dataset.idx,this)">저장</button></td>'
+        + '</tr>';
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:28px;color:#E05050">로드 실패: ' + e.message + '</td></tr>';
+  }
+}
+async function saveDbRow(userId, date, idx, btn) {
+  // 저장완료 상태이면 → 다시 편집 가능하게 토글
+  if (btn.dataset.saved === '1') {
+    btn.dataset.saved = '0'; btn.textContent = '저장'; btn.disabled = false; return;
+  }
+  var fb     = document.getElementById('tfb-' + idx);
+  var st     = document.getElementById('tst-' + idx);
+  var stamps = parseInt(st ? st.value : '0') || 0;
+  var feedback = fb ? fb.value.trim() : '';
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    var data = await callGAS('saveTeacherFeedback', { userId: userId, date: date, feedback: feedback, stamps: stamps });
+    if (data.success) {
+      btn.textContent = '저장 완료 ✅'; btn.dataset.saved = '1'; btn.disabled = false;
+    } else throw new Error(data.message);
+  } catch(e) { btn.textContent = '❌'; btn.disabled = false; }
+}
+
+/* ──────────────────────────────────────────
+   도장 관리 (클릭형)
+────────────────────────────────────────── */
+async function loadStampManage() {
+  var grid = document.getElementById('stamp-manage-grid');
+  var cls  = getSelectedClass();
+  grid.innerHTML = spinnerHTML();
+  try {
+    var data = await callGAS('getStudentList', { classFilter: cls });
+    if (!data.students || !data.students.length) {
+      grid.innerHTML = emptyHTML('학생 명단이 없어요'); return;
+    }
+    grid.innerHTML = data.students.map(function(s, i) {
+      var total    = Number(s.stamps) || 0;
+      var sets     = Math.floor(total / 20);
+      // 현재 세트 내 도장 수 (0~19) — 항상 20개 원 표시
+      var inSet    = total % 20;
+      var dotsHTML = '';
+      for (var d = 0; d < 20; d++) {
+        var isFilled = d < inSet;
+        dotsHTML += '<button class="stamp-dot-btn' + (isFilled ? ' filled' : '') + '" '
+          + 'data-uid="' + esc(String(s.userId)) + '" '
+          + 'data-idx="' + d + '" '
+          + 'onclick="clickStampDot(this)" title="' + (d+1) + '번 도장">'
+          + '</button>';
+      }
+      var setsHTML = sets > 0
+        ? '<span class="stamp-set-badge">' + sets + '세트 완료</span>'
+        : '';
+      return '<div class="stamp-card" id="sc-' + esc(String(s.userId)) + '">'
+        + '<div><div class="stamp-card-name">' + esc(String(s.userId)) + ' ' + esc(s.userName) + '</div>'
+        + '<div class="stamp-card-id">' + esc(s.classNm || '') + '</div></div>'
+        + '<div class="stamp-dots-wrap">' + dotsHTML + '</div>'
+        + '<div class="stamp-card-meta">누적 ' + total + '개' + setsHTML + '</div>'
+        + '</div>';
+    }).join('');
+  } catch(e) { grid.innerHTML = emptyHTML('로드 실패: ' + e.message); }
+}
+
+async function saveBulkStamps() {
+  var mode   = document.getElementById('bulk-mode').value;
+  var val    = parseInt(document.getElementById('bulk-stamp-val').value) || 0;
+  var cls    = getSelectedClass();
+  var resEl  = document.getElementById('bulk-result');
+  if (!cls) { resEl.textContent = '학급을 선택해주세요.'; resEl.style.color = '#E05050'; return; }
+  if (val <= 0) { resEl.textContent = '개수를 입력해주세요.'; resEl.style.color = '#E05050'; return; }
+
+  resEl.textContent = '저장 중…'; resEl.style.color = 'var(--text-sub)';
+  try {
+    var stuData = await callGAS('getStudentList', { classFilter: cls });
+    var students = stuData.students || [];
+    if (!students.length) { resEl.textContent = '학생이 없어요.'; return; }
+
+    // 각 학생에게 일괄 적용
+    var updates = students.map(function(s) {
+      var newStamps = mode === 'add' ? (Number(s.stamps) + val) : val;
+      return callGAS('saveStampOnly', { userId: s.userId, stamps: newStamps });
+    });
+    await Promise.all(updates);
+    resEl.textContent = '✅ ' + students.length + '명 저장 완료!';
+    resEl.style.color = 'var(--green-dk)';
+    loadStampManage(); // 카드 갱신
+  } catch(e) {
+    resEl.textContent = '❌ 실패: ' + e.message; resEl.style.color = '#E05050';
+  }
+}
+
+async function clickStampDot(btn) {
+  var uid  = btn.dataset.uid;
+  var idx  = parseInt(btn.dataset.idx); // 세트 내 위치 (0~19)
+  var card = document.getElementById('sc-' + uid);
+
+  // 현재 누적 수 — data-total 속성에서 읽기
+  var prevTotal = parseInt(card.dataset.total || '0');
+  var prevSets  = Math.floor(prevTotal / 20);
+
+  // 새 누적 수 계산
+  // 클릭한 원이 채워져 있고 현재 세트의 마지막 원이면 → 1개 제거
+  var prevInSet = prevTotal % 20;
+  if (prevInSet === 0 && prevTotal > 0) prevInSet = 20;
+  var newInSet;
+  if (btn.classList.contains('filled') && (idx + 1) === prevInSet) {
+    newInSet = idx; // 제거
+  } else {
+    newInSet = idx + 1; // 추가 (해당 위치까지 채우기)
+  }
+  var newTotal = prevSets * 20 + newInSet;
+  // 세트 완료 체크
+  if (newInSet === 20) {
+    // 원 리셋 (다음 세트 시작) — UI만, 누적 수는 유지
+    setTimeout(function() {
+      card.querySelectorAll('.stamp-dot-btn').forEach(function(d) {
+        d.classList.remove('filled', 'just-filled');
+      });
+    }, 900);
+  }
+  card.dataset.total = String(newTotal);
+
+  // UI 업데이트
+  var dots = card.querySelectorAll('.stamp-dot-btn');
+  var displayInSet = newTotal % 20;
+  if (displayInSet === 0 && newTotal > 0) displayInSet = 20;
+  dots.forEach(function(d, i) {
+    if (i < displayInSet) {
+      if (!d.classList.contains('filled')) {
+        d.classList.add('filled', 'just-filled');
+        setTimeout(function() { d.classList.remove('just-filled'); }, 800);
+      }
+    } else {
+      d.classList.remove('filled', 'just-filled');
+    }
+  });
+
+  var sets = Math.floor(newTotal / 20);
+  card.querySelector('.stamp-card-meta').innerHTML =
+    '누적 ' + newTotal + '개'
+    + (sets > 0 ? '<span class="stamp-set-badge">' + sets + '세트 완료</span>' : '');
+
+  try {
+    await callGAS('saveStampOnly', { userId: uid, stamps: newTotal });
+  } catch(e) { alert('도장 저장 실패'); }
+}
+</script>
+</body>
+</html>
